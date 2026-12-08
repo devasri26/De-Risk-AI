@@ -1,9 +1,10 @@
+
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import path from "path";
 import { fileURLToPath } from "url";
-import { exec } from "child_process";
+
 import projectRoutes from "./routes/projectRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 
@@ -14,49 +15,53 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const PORT = process.env.PORT || 5001;
+const HOST = "0.0.0.0";
+
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-// Serve static assets from 'public' folder (excluding default index.html override if any)
-app.use(express.static("public"));
+// Public folder path
+const publicDir = path.join(__dirname, "public");
 
-// Clean routes for frontend pages
+// Serve static files
+app.use(express.static(publicDir, { index: false }));
+
+// Health check route
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "success",
+    message: "DE-Risk AI backend is running!"
+  });
+});
+
+// Frontend page routes
 app.get("/", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  res.sendFile(path.join(publicDir, "index.html"));
 });
 
 app.get("/login", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "login.html"));
+  res.sendFile(path.join(publicDir, "login.html"));
 });
 
 app.get("/signup", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "signup.html"));
+  res.sendFile(path.join(publicDir, "signup.html"));
 });
 
 app.get("/dashboard", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
+  res.sendFile(path.join(publicDir, "dashboard.html"));
 });
 
 app.get("/analyze", (req, res) => {
-  res.sendFile(path.join(__dirname, "public", "dashboard.html"));
+  res.sendFile(path.join(publicDir, "dashboard.html"));
 });
 
-// Routes
+// API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/project", projectRoutes);
 
-const PORT = 5001;
-
-app.listen(PORT, () => {
-  const url = `http://localhost:${PORT}`;
-  console.log("\n  🚀 AI Project Failure Predictor running!");
-  console.log(`  ➜  Local:   ${url}\n`);
-
-  // Auto-open browser on startup
-  const start = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
-  exec(`${start} ${url}`, (err) => {
-    if (err) {
-      console.log("Could not auto-open browser. Please visit the URL manually.");
-    }
-  });
+// Start server
+app.listen(PORT, HOST, () => {
+  console.log(`DE-Risk AI server running on port ${PORT}`);
 });
